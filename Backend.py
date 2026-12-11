@@ -1,7 +1,15 @@
 # Projekt: Projekt Heli
 # Autorid: Ivan Drumov, Andre Jaanikesing
-
+import yfinance as yf
 from flask import Flask, render_template, request, redirect, url_for
+from stocks import get_popular_stocks
+from stocks import get_indices
+from stocks import search_stocks
+from stocks import get_history
+
+from flask import request, render_template, make_response
+from datetime import datetime
+
 
 app = Flask(__name__)
 
@@ -104,6 +112,47 @@ Debug-režiim võimaldab arendamise ajal
 näha veateateid ja automaatselt serverit uuendada.
 """
     app.run(debug=True)
+
+
+@app.route("/stocks")
+def stocks_page():
+
+    query = request.args.get("query", "").strip()
+
+    indices = get_indices()
+    history = get_history()
+
+    error = ""
+
+    if query:
+
+        try:
+            stocks = search_stocks(query)
+
+        except Exception as e:
+            print(e)
+            stocks = []
+            error = "Could not load search results."
+
+    else:
+        stocks = get_popular_stocks()
+
+    updated = datetime.now().strftime("%d.%m.%Y %H:%M:%S")
+
+    response = make_response(render_template(
+        "Stocks.html",
+        stocks=stocks,
+        indices=indices,
+        history=history,
+        query=query,
+        updated=updated,
+        error=error
+    ))
+
+    response.headers["Cache-Control"] = "no-store"
+
+    return response
+
 
 if __name__ == "__main__":
     main()

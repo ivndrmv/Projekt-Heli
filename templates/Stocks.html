@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stocks</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='stocks.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <header class="top-header">
+
+        <div class="logo-konteiner">
+            <img src="{{ url_for('static', filename='icons/Heli-logo.png') }}" alt="Heli logo">
+            <span class="brandi-nimi">Heli</span>
+        </div>
+
+        <nav class="main-navigatsioon">
+            <a href="/Overview" class="navigatsioon">Overview</a>
+            <a href="/Transactions" class="navigatsioon">Transactions</a>
+            <a href="{{ url_for('stocks_page') }}" class="navigatsioon-aktiivne">Stocks</a>
+            <a href="/Accounts" class="navigatsioon">Accounts</a>
+        </nav>
+
+    </header>
+
+    <main>
+
+        <!-- Market overview -->
+
+        <div class="header-row">
+            <h2>Market overview</h2>
+
+            <button type="button" onclick="window.location.reload()">
+                Refresh
+            </button>
+        </div>
+
+
+        <!-- Market indices -->
+
+        <div class="market-overview">
+
+            {% for index in indices %}
+
+                <div class="market-card">
+
+                    <p>{{ index.name }}</p>
+
+                    {% if index.price is not none %}
+
+                        <h3>{{ "%.2f" | format(index.price) }}</h3>
+
+                        {% if index.change > 0 %}
+                            <p class="positive">+{{ index.change }}%</p>
+
+                        {% elif index.change < 0 %}
+                            <p class="negative">{{ index.change }}%</p>
+
+                        {% else %}
+                            <p>0.00%</p>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <p>N/A</p>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- Market performance -->
+
+        <div class="market-chart">
+
+            <p>Market performance</p>
+
+            <div class="chart-header">
+                <h2>S&P 500</h2>
+                <p>Last month</p>
+            </div>
+
+            {% if history.prices %}
+
+                <canvas id="marketChart"></canvas>
+
+            {% else %}
+
+                <p>Chart data unavailable.</p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- Search bar -->
+
+        <h2>Stocks</h2>
+
+        <form class="search-bar" action="{{ url_for('stocks_page') }}" method="GET">
+
+            <input type="text"
+                   name="query"
+                   placeholder="Search stocks..."
+                   value="{{ query }}"
+                   maxlength="100">
+
+            <button type="submit">Search</button>
+
+            {% if query %}
+
+                <a href="{{ url_for('stocks_page') }}">Clear</a>
+
+            {% endif %}
+
+        </form>
+
+
+        <!-- Stocks heading -->
+
+        <div class="stocks-heading">
+
+            {% if query %}
+
+                <h3>Search results</h3>
+
+            {% else %}
+
+                <h3>Popular stocks</h3>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- Stocks table -->
+
+        {% if error %}
+
+            <p>{{ error }}</p>
+
+        {% elif not stocks %}
+
+            <p>No stocks found.</p>
+
+        {% else %}
+
+            <table class="popular_stocks">
+
+                <thead>
+
+                    <tr>
+                        <th>Company</th>
+                        <th>Price</th>
+                        <th>Change</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for stock in stocks %}
+
+                        <tr>
+
+                            <td>
+
+                                <div class="company">
+
+                                    <div class="stock-icon">
+                                        {{ stock.symbol[:4] }}
+                                    </div>
+
+                                    <div class="company-info">
+
+                                        <p>{{ stock.name }}</p>
+
+                                        <p class="stock-symbol">
+                                            {{ stock.symbol }} · {{ stock.exchange }}
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            {% if stock.price is not none %}
+
+                                <td>
+                                    {{ "%.2f" | format(stock.price) }} {{ stock.currency }}
+                                </td>
+
+                                {% if stock.change > 0 %}
+
+                                    <td class="positive">
+                                        +{{ stock.change }}%
+                                    </td>
+
+                                {% elif stock.change < 0 %}
+
+                                    <td class="negative">
+                                        {{ stock.change }}%
+                                    </td>
+
+                                {% else %}
+
+                                    <td>0.00%</td>
+
+                                {% endif %}
+
+                            {% else %}
+
+                                <td>N/A</td>
+                                <td>N/A</td>
+
+                            {% endif %}
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        {% endif %}
+
+
+        <!-- Last update -->
+
+        <footer class="last-updated">
+
+            <p>Last refreshed: {{ updated }}</p>
+
+            <p>Source: Yahoo Finance. Market data may be delayed.</p>
+
+        </footer>
+
+    </main>
+
+
+    <!-- Chart -->
+
+    {% if history.prices %}
+
+        <script>
+
+            const dates = {{ history.dates | tojson }};
+            const prices = {{ history.prices | tojson }};
+
+            new Chart(document.getElementById("marketChart"), {
+
+                type: "line",
+
+                data: {
+                    labels: dates,
+
+                    datasets: [{
+                        label: "S&P 500",
+                        data: prices,
+                        borderColor: "#4ade80",
+                        backgroundColor: "rgba(74, 222, 128, 0.1)",
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        tension: 0.1,
+                        fill: true
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+
+            });
+
+        </script>
+
+    {% endif %}
+
+</body>
+</html>
