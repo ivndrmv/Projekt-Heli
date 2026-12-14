@@ -114,7 +114,7 @@ näha veateateid ja automaatselt serverit uuendada.
     app.run(debug=True)
 
 
-@app.route("/stocks")
+@app.route("/Stocks")
 def stocks_page():
 
     query = request.args.get("query", "").strip()
