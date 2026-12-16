@@ -1,14 +1,31 @@
 # Projekt: Projekt Heli
 # Autorid: Ivan Drumov, Andre Jaanikesing
-import yfinance as yf
-from flask import Flask, render_template, request, redirect, url_for
-from stocks import get_popular_stocks
-from stocks import get_indices
-from stocks import search_stocks
-from stocks import get_history
+# Kasutatud teegid: Flask, yfinance
+# Kasutatud andmeallikas: Yahoo Finance
+# Graafikute kuvamine: Chart.js
+#
+# Programmi käivitamine:
+# 1. Paigalda vajalikud teegid:
+#    pip install flask yfinance
+# 2. Käivita programm:
+#    python Backend.py
+# 3. Ava veebilehitsejas:
+#    http://127.0.0.1:5000
+#
+# Internetiühendus on vajalik börsiandmete
+# ja graafikute laadimiseks.
 
-from flask import request, render_template, make_response
 from datetime import datetime
+
+from flask import (
+    Flask, render_template, request,
+    redirect, url_for, make_response
+)
+
+from stocks import (
+    get_popular_stocks, get_indices,
+    search_stocks, get_history
+)
 
 
 app = Flask(__name__)
@@ -26,8 +43,8 @@ Kuvab kasutajale rahaasjade ülevaate.
 Funktsioon läbib transactions_db nimekirja ning arvutab
 sissetulekud, väljaminekud ja kogusaldo.
 
-Seejärel edastab arvutatud summad ja viimased viis
-tehingut Overview.html failile, kus need kuvatakse.
+Seejärel edastab funktsioon arvutatud summad ja kõik
+tehingud Overview.html failile, kus need kuvatakse.
 """
 
     total_income = 0.0
@@ -103,19 +120,30 @@ tagasi Overview lehele.
     
     return render_template("Transaction.html")
 
-def main():
-
-    """
-Käivitab Flaski veebiserveri.
-
-Debug-režiim võimaldab arendamise ajal
-näha veateateid ja automaatselt serverit uuendada.
-"""
-    app.run(debug=True)
 
 
 @app.route("/Stocks")
 def stocks_page():
+    """
+    Kuvab kasutajale aktsiaturu ülevaate ja aktsiate otsingu.
+
+    Funktsioon kasutab get_indices() ja get_history()
+    funktsioone, et saada börsiindeksite andmed ning
+    S&P 500 viimase kuu hinnad graafiku kuvamiseks.
+
+    Kui kasutaja sisestab otsingusõna, kasutatakse
+    search_stocks() funktsiooni sobivate aktsiate leidmiseks.
+    Kui otsingusõna puudub, kuvatakse populaarsed aktsiad
+    get_popular_stocks() funktsiooni abil.
+
+    Andmete laadimisel tekkinud otsinguvigade korral
+    kuvatakse kasutajale vastav veateade.
+
+    Seejärel edastatakse saadud andmed ja uuendamise
+    kellaaeg Stocks.html failile, kus need kuvatakse.
+
+    Cache-Control päis takistab lehe vahemällu salvestamist.
+    """
 
     query = request.args.get("query", "").strip()
 
@@ -153,6 +181,27 @@ def stocks_page():
 
     return response
 
+@app.route("/Accounts")
+def accounts_page():
+    """
+    Kuvab kasutajale sisselogimislehe.
+
+    Funktsioon kasutab render_template() funktsiooni,
+    et kuvada Accounts.html failis olev sisselogimisvorm.
+
+    Sisselogimise funktsionaalsus ei ole veel realiseeritud,
+    mistõttu nupule „Log in“ vajutamine lihtsalt uuendab
+    lehekülge. Kasutajanimi ja parool on eelnevalt
+    sisestatud.
+    """
+    return render_template("Accounts.html")
+
+def main():
+
+    """
+    Käivitab Flaski veebiserveri.
+    """
+    app.run()
 
 if __name__ == "__main__":
     main()

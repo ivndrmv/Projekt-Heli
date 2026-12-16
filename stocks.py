@@ -1,9 +1,29 @@
+# Projekt: Projekt Heli
+# Autor: Ivan Drumov
+# Kasutatud teek: yfinance
+# Kasutatud andmeallikas: Yahoo Finance
+
+import math
 
 import yfinance as yf
-import math
 
 
 def get_stock(symbol, name, exchange=""):
+    """
+    Hangib konkreetse aktsia või börsiindeksi andmed.
+
+    Funktsioon kasutab yfinance teegi Ticker() funktsiooni,
+    et saada aktsia hetkehind, eelmine sulgemishind
+    ja valuuta.
+
+    Seejärel kontrollitakse saadud andmete korrektsust
+    ning arvutatakse hinna protsentuaalne muutus võrreldes
+    eelmise sulgemishinnaga.
+
+    Saadud andmed salvestatakse sõnastikku stock_data.
+    Vea tekkimisel kuvatakse terminalis veateade ning
+    tagastatakse olemasolevad andmed.
+    """
 
     stock_data = {
         "symbol": symbol,
@@ -40,6 +60,18 @@ def get_stock(symbol, name, exchange=""):
 
 
 def get_popular_stocks():
+    """
+    Hangib populaarsete ettevõtete aktsiate andmed.
+
+    Funktsioon läbib companies sõnastiku, kus on kirjas
+    ettevõtete börsisümbolid ja nimed.
+
+    Iga ettevõtte andmed saadakse get_stock() funktsiooni
+    abil ning lisatakse stocks nimekirja.
+
+    Funktsioon tagastab nimekirja, mille andmeid
+    kuvatakse Stocks lehel.
+    """
 
     companies = {
         "AAPL": "Apple Inc.",
@@ -61,6 +93,18 @@ def get_popular_stocks():
 
 
 def get_indices():
+    """
+    Hangib peamiste börsiindeksite andmed.
+
+    Funktsioon läbib indices sõnastiku, mis sisaldab
+    S&P 500, NASDAQ ja Dow Jonesi börsiindekseid.
+
+    Iga indeksi väärtus ja protsentuaalne muutus saadakse
+    get_stock() funktsiooni abil.
+
+    Saadud andmed lisatakse result nimekirja, mis
+    tagastatakse börsituru ülevaate kuvamiseks.
+    """
 
     indices = {
         "^GSPC": "S&P 500",
@@ -80,6 +124,23 @@ def get_indices():
 
 
 def search_stocks(query):
+    """
+    Otsib aktsiaid kasutaja sisestatud otsingusõna järgi.
+
+    Funktsioon kasutab yfinance teegi Search() funktsiooni,
+    et otsida ettevõtteid nende nime või börsisümboli järgi.
+
+    Otsing tagastab kuni kümme tulemust. Funktsioon
+    kontrollib iga tulemuse tüüpi ning jätab alles
+    ainult aktsiad ehk EQUITY tüüpi tulemused.
+
+    Seejärel saadakse iga aktsia sümbol, ettevõtte nimi
+    ja börsi nimi ning hangitakse täiendavad andmed
+    get_stock() funktsiooni abil.
+
+    Saadud andmed lisatakse stocks nimekirja,
+    mis tagastatakse otsingutulemuste kuvamiseks.
+    """
 
     stocks = []
 
@@ -113,6 +174,23 @@ def search_stocks(query):
 
 
 def get_history():
+    """
+    Hangib S&P 500 börsiindeksi viimase kuu ajaloolised andmed.
+
+    Funktsioon kasutab yfinance teegi history() meetodit,
+    et saada viimase kuu päevased börsiandmed.
+
+    Saadud andmetest eemaldatakse read, kus sulgemishind
+    puudub. Seejärel salvestatakse kuupäevad dates
+    nimekirja ning sulgemishinnad prices nimekirja.
+
+    Mõlemad nimekirjad tagastatakse sõnastikuna,
+    mille andmeid kasutatakse Stocks lehel graafiku
+    kuvamiseks Chart.js abil.
+
+    Vea tekkimisel kuvatakse terminalis veateade
+    ning tagastatakse tühjad nimekirjad.
+    """
 
     try:
         stock = yf.Ticker("^GSPC")
@@ -144,5 +222,6 @@ def get_history():
 
 if __name__ == "__main__":
 
+    # Aktsiate otsingu funktsiooni testimine.
     for stock in search_stocks("BMW"):
         print(stock)

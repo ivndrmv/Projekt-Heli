@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accounts</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='accounts.css') }}">
+</head>
+<body> 
+    <header class="top-header">
+        <div class="logo-konteiner">
+            <img src="{{ url_for('static', filename='icons/Heli-logo.png') }}" alt="Heli logo">
+        </div>
+
+        <nav class="main-navigatsioon">
+            <a href="/Overview" class="navigatsioon">Overview</a>
+            <a href="/Transactions" class="navigatsioon">Transactions</a>
+            <a href="/Stocks" class="navigatsioon">Stocks</a>
+            <a href="/Accounts" class="navigatsioon-aktiivne">Accounts</a>
+        </nav>
+    </header>
+    <main>
+        <div class="login-container">
+
+        <h1>Log in</h1>
+        <p>Access your Heli account.</p>
+
+        <form action="/Accounts" method="GET">
+            
+            <div class="login-field">
+                <label for="login">Login</label>
+                <input type="text" id="login" value="admin">
+            </div>
+
+
+            <div class="login-field">
+                <label for="password">Password</label>
+                <input type="password" id="password" value="admin">
+            </div>
+
+            <button type="submit">Log in</button>
+
+        </form>
+
+    </div>
+
+    </main>
+</body>
+</html>

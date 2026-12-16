@@ -16,7 +16,6 @@
 
         <div class="logo-konteiner">
             <img src="{{ url_for('static', filename='icons/Heli-logo.png') }}" alt="Heli logo">
-            <span class="brandi-nimi">Heli</span>
         </div>
 
         <nav class="main-navigatsioon">
@@ -30,7 +29,6 @@
 
     <main>
 
-        <!-- Market overview -->
 
         <div class="header-row">
             <h2>Market overview</h2>
@@ -41,7 +39,6 @@
         </div>
 
 
-        <!-- Market indices -->
 
         <div class="market-overview">
 
@@ -79,7 +76,6 @@
         </div>
 
 
-        <!-- Market performance -->
 
         <div class="market-chart">
 
@@ -103,7 +99,6 @@
         </div>
 
 
-        <!-- Search bar -->
 
         <h2>Stocks</h2>
 
@@ -126,7 +121,6 @@
         </form>
 
 
-        <!-- Stocks heading -->
 
         <div class="stocks-heading">
 
@@ -143,7 +137,6 @@
         </div>
 
 
-        <!-- Stocks table -->
 
         {% if error %}
 
@@ -237,7 +230,6 @@
         {% endif %}
 
 
-        <!-- Last update -->
 
         <footer class="last-updated">
 
@@ -250,7 +242,6 @@
     </main>
 
 
-    <!-- Chart -->
 
     {% if history.prices %}
 

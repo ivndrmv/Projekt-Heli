@@ -1,9 +1,9 @@
 :root {
-    --bg: #ffffff;
+    --bg: #f9f9f9;
     --text: #1b1f1d;
     --muted: #8b8f8c;
-    --border: #ebebea;
-    --surface: #f6f6f5;
+    --border: #d5d8d6;
+    --surface: #f0f1f0;
     --green: #4b7a5c;
     --terracotta: #a96f58;
     --dark: #1b211e;
@@ -179,7 +179,7 @@ main > h2 {
 }
 
 .market-card p.positive { color: var(--green); }
-.market-card p.negative { color: var(--red); }
+.market-card p.negative { color: var(--loss); }
 
 .market-chart {
     margin-bottom: 40px;
@@ -314,7 +314,7 @@ main > h2 {
 }
 
 .popular_stocks td.positive { color: var(--green); }
-.popular_stocks td.negative { color: var(--red); }
+.popular_stocks td.negative { color: var(--loss); }
 
 .company {
     display: flex;

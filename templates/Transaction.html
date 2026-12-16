@@ -10,9 +10,8 @@
     <header class="top-header">
         <div class="logo-konteiner">
             <img src="{{ url_for('static', filename='icons/Heli-logo.png') }}" alt="Heli logo">
-            <span class="brandi-nimi">Heli</span>
         </div>
-
+        
         <nav class="main-navigatsioon">
             <a href="/Overview" class="navigatsioon">Overview</a>
             <a href="/Transactions" class="navigatsioon-aktiivne">Transactions</a>
@@ -34,7 +33,7 @@
 
             <div class="form-group">
                 <label>Amount</label>
-                <input type="number" name="amount" step="0.01" required>
+                <input type="number" name="amount" min="0.01" step="0.01" required>
             </div>
 
             <div class="form-group">
@@ -54,8 +53,8 @@
 
             <div class="form-group">
                 <label>Account</label>
-                <input type="radio" name="account" value="Сhecking" required> Checking
-                <input type="radio" name="account" value="Сredit card" required>Credit card
+                <input type="radio" name="account" value="Checking" required> Checking
+                <input type="radio" name="account" value="Credit card" required>Credit card
             </div>
 
             <div class="form-buttons">
